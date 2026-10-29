@@ -43,6 +43,8 @@ except:
     pass # assume python2, already has reload
 
 import numpy as np
+np.set_printoptions(legacy="1.25")
+
 from numpy import ma
 from matplotlib import pyplot as plt
 import os
@@ -951,7 +953,7 @@ def topo2kml(topo_file_name, topo_type, color='00FF00', crop_extent=None, id='')
         xy = crop_extent
     else:
         xy = topo.extent
-    print('+++ zy = ', xy)
+    print(f'++++ crop_extent = {crop_extent} ... topo.extent = {topo.extent}')
     name = os.path.splitext(os.path.split(topo_file_name)[-1])[0] + id
     file_name = '%s.kml' % name
     box2kml(xy, file_name, name, color)
@@ -1137,20 +1139,20 @@ def make_input_data_kmls(rundata=None, combined=False, dtopo_contours=False):
         try:
             topo_file_name = f[-1]
             topo_type = f[0]
-            print('+++ Old style, topo_file_name = ',topo_file_name)
+            #print('+++ Old style, topo_file_name = ',topo_file_name)
             crop_extent = None
             id = ''
         except:
             topo = f  # should be type clawpack.geoclaw.topotools.Topography
             nnew += 1
             id = f'_{nnew}'  # to make unique identifier for new-style topo
-            print(f'+++ new style kml will have id = {id}')
+            #print(f'+++ new style kml will have id = {id}')
             topo_file_name = f.path
             topo_type = f.topo_type
             crop_extent = topo.crop_extent
-            print('+++ New style, topo_file_name = ',topo_file_name)
-            print('+++ topo_type = ',topo_type)
-            print('+++ crop_extent = ',crop_extent)
+            #print('+++ New style, topo_file_name = ',topo_file_name)
+            #print('+++ topo_type = ',topo_type)
+            #print('+++ crop_extent = ',crop_extent)
 
         if os.path.isfile(topo_file_name):
             try:

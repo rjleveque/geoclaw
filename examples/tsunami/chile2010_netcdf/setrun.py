@@ -402,14 +402,15 @@ def setrun(claw_pkg='geoclaw'):
     topo.coarsen = 20 # coarsen from 30 arcsec to 10 arcmin
     topo_data.topofiles.append(topo)
 
-    if 0:
+    if 1:
         # new style:
         topo = topotools.Topography()
         topo.path = topo_path
         topo.topo_type = 4  # netCDF
         #topo.crop_extent = domain_extent  # computational domain
-        topo.crop_extent = [360-80,360-50, -60, 0]
-        topo.x_shift = -360
+        #topo.crop_extent = [10,20,10,20]  # no intersection, but shows up
+        #topo.crop_extent = [0,0,0,0]  # dies since equal values
+        topo.x_shift = 0
         topo.buffer = 1  # buffer to make sure domain is covered
         topo.coarsen = 20 # coarsen from 30 arcsec to 10 arcmin
         topo_data.topofiles.append(topo)
