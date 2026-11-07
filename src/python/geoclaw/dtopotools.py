@@ -1092,7 +1092,7 @@ class Fault(object):
         return Mw(self.Mo())
 
     def create_dtopography(self, x, y, times=[0., 1.], slip_tol=0.001,
-                           verbose=False):
+                           with_horizontal=False, verbose=False):
         r"""Compute change in topography and construct a dtopography object.
 
         Use subfaults' `okada` routine and add all
@@ -1124,6 +1124,12 @@ class Fault(object):
                   % len(self.subfaults))
 
         dz = numpy.zeros(X.shape)  # to accumulate dZ for static rupture
+        if with_horizontal:
+            dx = numpy.zeros(X.shape)
+            dy = numpy.zeros(X.shape)
+        else:
+            dx = None
+            dy = None
 
         if self.rupture_type == 'static':
 
@@ -1142,6 +1148,9 @@ class Fault(object):
                     # returns dtopo with times=[0] and dtopo.dZ.shape[0] == 1
 
                     dz += dtopo_sub.dZ[0,:,:]
+                    if with_horizontal:
+                        dx += dtopo_sub.dX[0,:,:]
+                        dy += dtopo_sub.dY[0,:,:]
 
             if verbose:
                 sys.stdout.write("\nDone\n")
@@ -1152,10 +1161,16 @@ class Fault(object):
             if len(times) == 1:
                 # only final deformation stored:
                 dtopo.dZ = numpy.array(dz, ndmin=3)
+                if with_horizontal:
+                    dtopo.dX = numpy.array(dx, ndmin=3)
+                    dtopo.dY = numpy.array(dy, ndmin=3)
             elif len(times) == 2:
                 # store 0 at first time and final deformation at second:
                 dz0 = numpy.zeros(X.shape)
                 dtopo.dZ = numpy.array([dz0, dz])
+                if with_horizontal:
+                    dtopo.dX = numpy.array([dz0, dx])
+                    dtopo.dY = numpy.array([dz0, dy])
                 if dtopo.dZ.shape != (2, dz.shape[0], dz.shape[1]):
                     raise ValueError("dtopo.dZ does not have expected shape")
 
@@ -1179,6 +1194,12 @@ class Fault(object):
             # over times to apply this at each time:
 
             dZ = numpy.zeros([len(times)] + list(X.shape))
+            if with_horizontal:
+                dX = numpy.zeros([len(times)] + list(X.shape))
+                dY = numpy.zeros([len(times)] + list(X.shape))
+            else:
+                dX = None
+                dY = None
 
             for k,subfault in enumerate(self.subfaults):
                 if abs(subfault.slip) < slip_tol:
@@ -1192,8 +1213,13 @@ class Fault(object):
 
                         if dfrac > 0.:
                             dZ[jt,:,:] += dfrac * dtopo_sub.dZ[0,:,:]
+                            if with_horizontal:
+                                dX[jt,:,:] += dfrac * dtopo_sub.dX[0,:,:]
+                                dY[jt,:,:] += dfrac * dtopo_sub.dY[0,:,:]
 
             dtopo.dZ = dZ
+            dtopo.dX = dX
+            dtopo.dY = dY
 
         else:
             raise ValueError("Unrecognized rupture_type: %s" % self.rupture_type)
